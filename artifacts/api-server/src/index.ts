@@ -1,6 +1,16 @@
 import { spawn } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import app from "./app";
 import { logger } from "./lib/logger";
+
+// Resolve the Python script path relative to this file's location so the path
+// works regardless of the working directory (dev vs. production).
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const pythonScriptPath = resolve(
+  __dirname,
+  "../../../python-project/src/python_project/RetrieveData.py",
+);
 
 const rawPort = process.env["PORT"];
 
@@ -17,18 +27,9 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 // Start the existing Python prediction service.
-const pythonProcess = spawn(
-  "python",
-  [
-    "../../python-project/src/python_project/RetrieveData.py",
-    "--port",
-    "8000",
-  ],
-  {
-    cwd: process.cwd(),
-    stdio: "inherit",
-  },
-);
+const pythonProcess = spawn("python", [pythonScriptPath, "--port", "8000"], {
+  stdio: "inherit",
+});
 
 pythonProcess.on("error", (error) => {
   logger.error({ err: error }, "Failed to start Python prediction service");

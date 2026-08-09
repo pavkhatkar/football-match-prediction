@@ -267,6 +267,7 @@ def serve(data_path: str | Path = DEFAULT_DATA_PATH, port: int = 8000) -> None:
     PredictionRequestHandler.engine_data = match_data
     PredictionRequestHandler.engine_model = model
     server = ThreadingHTTPServer(("0.0.0.0", port), PredictionRequestHandler)
+    server.allow_reuse_address = True
     LOGGER.info("Prediction service listening on port %s", port)
     try:
         server.serve_forever()
