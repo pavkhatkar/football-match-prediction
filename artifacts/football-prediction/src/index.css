@@ -1,0 +1,216 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: 229 42% 10%;
+  --foreground: 39 31% 92%;
+  --border: 225 24% 24%;
+  --input: 225 24% 28%;
+  --ring: 17 100% 69%;
+  --card: 228 39% 14%;
+  --card-foreground: 39 31% 92%;
+  --card-border: 225 25% 24%;
+  --primary: 17 100% 69%;
+  --primary-foreground: 229 42% 10%;
+  --secondary: 229 28% 20%;
+  --secondary-foreground: 39 31% 92%;
+  --muted: 228 23% 18%;
+  --muted-foreground: 223 13% 67%;
+  --accent: 72 91% 66%;
+  --accent-foreground: 229 42% 10%;
+  --app-font-sans: 'DM Sans', sans-serif;
+  --app-font-mono: 'Space Mono', monospace;
+  --radius: 0.75rem;
+  --shadow-sm: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.dark {
+  --background: 229 42% 10%;
+  --foreground: 39 31% 92%;
+  --border: 225 24% 24%;
+  --input: 225 24% 28%;
+  --ring: 17 100% 69%;
+  --card: 228 39% 14%;
+  --card-foreground: 39 31% 92%;
+  --card-border: 225 25% 24%;
+  --primary: 17 100% 69%;
+  --primary-foreground: 229 42% 10%;
+  --secondary: 229 28% 20%;
+  --secondary-foreground: 39 31% 92%;
+  --muted: 228 23% 18%;
+  --muted-foreground: 223 13% 67%;
+  --accent: 72 91% 66%;
+  --accent-foreground: 229 42% 10%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    background: hsl(var(--background));
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    min-width: 320px;
+  }
+
+  button,
+  select {
+    font: inherit;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: 'Bebas Neue', sans-serif;
+  }
+
+  .font-mono-ui {
+    font-family: 'Space Mono', monospace;
+  }
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 83% 10%, rgba(242, 118, 85, 0.12), transparent 26rem),
+    radial-gradient(circle at 4% 85%, rgba(190, 220, 76, 0.06), transparent 22rem),
+    hsl(var(--background));
+}
+
+.app-shell::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  content: '';
+  background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, black, transparent 92%);
+}
+
+.top-rule {
+  height: 3px;
+  background: linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 23%, hsl(var(--accent)) 23%, hsl(var(--accent)) 29%, transparent 29%);
+}
+
+.hero-title {
+  letter-spacing: 0.012em;
+  line-height: 0.88;
+  text-wrap: balance;
+}
+
+.choice-card {
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.choice-card:focus-within {
+  border-color: hsl(var(--primary));
+  background-color: hsl(228 39% 16%);
+  transform: translateY(-2px);
+}
+
+.team-select {
+  appearance: none;
+  width: 100%;
+  cursor: pointer;
+  border: 0;
+  outline: 0;
+  color: hsl(var(--foreground));
+  background: transparent;
+}
+
+.team-select option {
+  color: #161c3a;
+  background: #f1eee6;
+}
+
+.predict-button {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.predict-button::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  transform: translateX(-105%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.26) 50%, transparent 65%);
+  transition: transform 500ms ease;
+}
+
+.predict-button:hover:not(:disabled)::after {
+  transform: translateX(105%);
+}
+
+.predict-button:hover:not(:disabled) {
+  box-shadow: 0 12px 30px rgba(242, 118, 85, 0.22);
+  transform: translateY(-2px);
+}
+
+.predict-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.result-reveal {
+  animation: result-in 500ms cubic-bezier(.22,.8,.25,1) both;
+}
+
+.result-bar {
+  transform-origin: left center;
+  animation: bar-in 700ms cubic-bezier(.22,.8,.25,1) both;
+}
+
+@keyframes result-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bar-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

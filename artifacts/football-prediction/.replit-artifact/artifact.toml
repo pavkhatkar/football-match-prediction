@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Football Match Prediction"
+description = "A football match prediction interface where users choose home and away teams, trigger a prediction, and view placeholder home win, draw, and away win probabilities."
+version = "1.0.0"
+id = "artifacts/football-prediction"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23116
+
+[services.development]
+run = "pnpm --filter @workspace/football-prediction run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/football-prediction", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/football-prediction/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23116"
+BASE_PATH = "/"
