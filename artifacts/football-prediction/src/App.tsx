@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { Activity, ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, CircleHelp, Goal, RotateCcw, Shield, Zap } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { usePredictMatch } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -29,17 +30,11 @@ const teams: Team[] = [
 ];
 
 type Prediction = {
-  home: number;
-  draw: number;
-  away: number;
+  predictedResult: string;
+  homeWinProbability: number;
+  drawProbability: number;
+  awayWinProbability: number;
 };
-
-const predictionSet: Prediction[] = [
-  { home: 47, draw: 24, away: 29 },
-  { home: 39, draw: 27, away: 34 },
-  { home: 52, draw: 22, away: 26 },
-  { home: 34, draw: 25, away: 41 },
-];
 
 function initials(team: Team | undefined) {
   return team?.short ?? '—';
@@ -128,6 +123,8 @@ function Home() {
   const [awayId, setAwayId] = useState('');
   const [prediction, setPrediction] = useState<Prediction | null>(null);
   const [hasAttempted, setHasAttempted] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const predictMatch = usePredictMatch();
 
   const homeTeam = useMemo(() => teams.find((team) => team.id === homeId), [homeId]);
   const awayTeam = useMemo(() => teams.find((team) => team.id === awayId), [awayId]);
@@ -135,9 +132,19 @@ function Home() {
 
   function handlePredict() {
     setHasAttempted(true);
-    if (!isReady) return;
-    const index = (teams.findIndex((team) => team.id === homeId) + teams.findIndex((team) => team.id === awayId)) % predictionSet.length;
-    setPrediction(predictionSet[index]);
+    setRequestError(null);
+    if (!isReady || !homeTeam || !awayTeam) return;
+
+    predictMatch.mutate(
+      { data: { homeTeam: homeTeam.name, awayTeam: awayTeam.name } },
+      {
+        onSuccess: (result) => setPrediction(result),
+        onError: (error) => {
+          setPrediction(null);
+          setRequestError(error instanceof Error ? error.message : 'Prediction service unavailable');
+        },
+      },
+    );
   }
 
   function handleReset() {
@@ -145,12 +152,13 @@ function Home() {
     setAwayId('');
     setPrediction(null);
     setHasAttempted(false);
+    setRequestError(null);
   }
 
   const leadingOutcome = prediction
-    ? prediction.home >= prediction.away && prediction.home >= prediction.draw
+    ? prediction.homeWinProbability >= prediction.awayWinProbability && prediction.homeWinProbability >= prediction.drawProbability
       ? `${homeTeam?.name} win`
-      : prediction.away >= prediction.home && prediction.away >= prediction.draw
+      : prediction.awayWinProbability >= prediction.homeWinProbability && prediction.awayWinProbability >= prediction.drawProbability
         ? `${awayTeam?.name} win`
         : 'Draw'
     : '';
@@ -203,11 +211,11 @@ function Home() {
                 type="button"
                 data-testid="button-predict-match"
                 onClick={handlePredict}
-                disabled={!isReady}
+                disabled={!isReady || predictMatch.isPending}
                 className="predict-button flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-[hsl(17_100%_69%)] px-7 font-display text-2xl tracking-wide text-[hsl(229_42%_10%)] disabled:cursor-not-allowed disabled:bg-[hsl(228_23%_25%)] disabled:text-[hsl(223_13%_67%)] sm:w-auto"
                 aria-describedby={hasAttempted && !isReady ? 'form-error' : undefined}
               >
-                Predict match <ArrowRight className="h-5 w-5" />
+                {predictMatch.isPending ? 'Reading the fixture' : 'Predict match'} <ArrowRight className="h-5 w-5" />
               </button>
               {(homeTeam || awayTeam) && (
                 <button type="button" data-testid="button-reset-match" onClick={handleReset} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[hsl(223_13%_67%)] transition-colors hover:text-[hsl(39_31%_92%)]">
@@ -218,6 +226,11 @@ function Home() {
             {hasAttempted && !isReady && (
               <p id="form-error" data-testid="status-form-error" className="mt-3 flex items-center gap-2 text-xs text-[hsl(17_100%_69%)]" role="alert">
                 <CircleHelp className="h-3.5 w-3.5" /> Choose a different home and away team to continue.
+              </p>
+            )}
+            {requestError && (
+              <p id="request-error" data-testid="status-request-error" className="mt-3 flex items-center gap-2 text-xs text-[hsl(17_100%_69%)]" role="alert">
+                <CircleHelp className="h-3.5 w-3.5" /> {requestError}
               </p>
             )}
           </section>
@@ -237,7 +250,7 @@ function Home() {
                 </div>
 
                 {prediction ? (
-                  <div key={`${homeId}-${awayId}-${prediction.home}`} className="result-reveal">
+                  <div key={`${homeId}-${awayId}-${prediction.homeWinProbability}`} className="result-reveal">
                     <div className="my-7 flex items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/[0.025] p-4">
                       <div className="min-w-0 flex-1 text-center">
                         <TeamMark team={homeTeam} large />
@@ -258,9 +271,9 @@ function Home() {
                       </div>
                     </div>
                     <div className="space-y-2.5" aria-label="Match outcome probabilities">
-                      <OutcomeRow label={`${homeTeam?.name} win`} value={prediction.home} color="hsl(17 100% 69%)" delay={0} accent={prediction.home >= prediction.away && prediction.home >= prediction.draw} />
-                      <OutcomeRow label="Draw" value={prediction.draw} color="hsl(72 91% 66%)" delay={70} accent={prediction.draw >= prediction.home && prediction.draw >= prediction.away} />
-                      <OutcomeRow label={`${awayTeam?.name} win`} value={prediction.away} color="hsl(153 61% 63%)" delay={140} accent={prediction.away >= prediction.home && prediction.away >= prediction.draw} />
+                      <OutcomeRow label={`${homeTeam?.name} win`} value={prediction.homeWinProbability} color="hsl(17 100% 69%)" delay={0} accent={prediction.homeWinProbability >= prediction.awayWinProbability && prediction.homeWinProbability >= prediction.drawProbability} />
+                      <OutcomeRow label="Draw" value={prediction.drawProbability} color="hsl(72 91% 66%)" delay={70} accent={prediction.drawProbability >= prediction.homeWinProbability && prediction.drawProbability >= prediction.awayWinProbability} />
+                      <OutcomeRow label={`${awayTeam?.name} win`} value={prediction.awayWinProbability} color="hsl(153 61% 63%)" delay={140} accent={prediction.awayWinProbability >= prediction.homeWinProbability && prediction.awayWinProbability >= prediction.drawProbability} />
                     </div>
                     <p data-testid="text-prediction-disclaimer" className="mt-5 text-center font-mono-ui text-[9px] uppercase tracking-[0.14em] text-[hsl(223_13%_67%)]">Placeholder read · for the matchday conversation</p>
                   </div>

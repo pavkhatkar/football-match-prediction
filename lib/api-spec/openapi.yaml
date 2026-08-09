@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: predictions
+    description: Football match prediction operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /predict:
+    post:
+      operationId: predictMatch
+      tags: [predictions]
+      summary: Predict a football match
+      description: Predicts a football match from its home and away teams.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictionInput"
+      responses:
+        "200":
+          description: Match prediction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionResponse"
+        "400":
+          description: Invalid team selection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Prediction service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,39 @@ components:
           type: string
       required:
         - status
+    PredictionInput:
+      type: object
+      properties:
+        homeTeam:
+          type: string
+          minLength: 1
+        awayTeam:
+          type: string
+          minLength: 1
+      required:
+        - homeTeam
+        - awayTeam
+    PredictionResponse:
+      type: object
+      properties:
+        predictedResult:
+          type: string
+        homeWinProbability:
+          type: number
+        drawProbability:
+          type: number
+        awayWinProbability:
+          type: number
+      required:
+        - predictedResult
+        - homeWinProbability
+        - drawProbability
+        - awayWinProbability
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
 
