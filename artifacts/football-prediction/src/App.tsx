@@ -20,13 +20,25 @@ type Team = {
 
 const teams: Team[] = [
   { id: 'arsenal', name: 'Arsenal', short: 'ARS', color: '#e9575b', city: 'London' },
+  { id: 'astonvilla', name: 'Aston Villa', short: 'AVL', color: '#8c72d0', city: 'Birmingham' },
+  { id: 'bournemouth', name: 'Bournemouth', short: 'BOU', color: '#d94d58', city: 'Bournemouth' },
+  { id: 'brentford', name: 'Brentford', short: 'BRE', color: '#e85a57', city: 'London' },
+  { id: 'brighton', name: 'Brighton', short: 'BRI', color: '#5b9ddc', city: 'Brighton' },
+  { id: 'burnley', name: 'Burnley', short: 'BUR', color: '#8a5a74', city: 'Burnley' },
   { id: 'chelsea', name: 'Chelsea', short: 'CHE', color: '#5d83e8', city: 'London' },
+  { id: 'crystalpalace', name: 'Crystal Palace', short: 'CRY', color: '#5b78b7', city: 'London' },
+  { id: 'everton', name: 'Everton', short: 'EVE', color: '#527bd1', city: 'Liverpool' },
+  { id: 'fulham', name: 'Fulham', short: 'FUL', color: '#c4cad4', city: 'London' },
+  { id: 'leeds', name: 'Leeds', short: 'LEE', color: '#dce4ef', city: 'Leeds' },
   { id: 'liverpool', name: 'Liverpool', short: 'LIV', color: '#dc5a62', city: 'Liverpool' },
   { id: 'mancity', name: 'Manchester City', short: 'MCI', color: '#70bce1', city: 'Manchester' },
   { id: 'manutd', name: 'Manchester United', short: 'MUN', color: '#e96a4c', city: 'Manchester' },
   { id: 'newcastle', name: 'Newcastle United', short: 'NEW', color: '#8994a4', city: 'Newcastle' },
+  { id: 'nottinghamforest', name: 'Nottingham Forest', short: 'NFO', color: '#e05658', city: 'Nottingham' },
+  { id: 'sunderland', name: 'Sunderland', short: 'SUN', color: '#e15b5f', city: 'Sunderland' },
   { id: 'tottenham', name: 'Tottenham Hotspur', short: 'TOT', color: '#d7dbe7', city: 'London' },
-  { id: 'astonvilla', name: 'Aston Villa', short: 'AVL', color: '#8c72d0', city: 'Birmingham' },
+  { id: 'westham', name: 'West Ham', short: 'WHU', color: '#7b617c', city: 'London' },
+  { id: 'wolves', name: 'Wolves', short: 'WOL', color: '#e0ad4f', city: 'Wolverhampton' },
 ];
 
 type Prediction = {
